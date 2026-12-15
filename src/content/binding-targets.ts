@@ -18,10 +18,15 @@ export function resolveBindingElement(selector: string, root: ParentNode = docum
   } catch { return undefined; }
 }
 
+// Element Plus assigns a new numeric prefix and counter when the form is recreated.
+const ELEMENT_PLUS_GENERATED_ID = /^el-id-\d+-\d+$/;
+
 function selectorParts(element: Element): string[] {
   const tag = element.localName;
   const parts: string[] = [];
-  if (element.id && !/\d{6,}|[a-f\d]{12,}/i.test(element.id)) parts.push(`${tag}#${CSS.escape(element.id)}`);
+  if (element.id && !ELEMENT_PLUS_GENERATED_ID.test(element.id) && !/\d{6,}|[a-f\d]{12,}/i.test(element.id)) {
+    parts.push(`${tag}#${CSS.escape(element.id)}`);
+  }
   for (const name of ['data-testid', 'data-test', 'name', 'aria-label', 'placeholder']) {
     const value = element.getAttribute(name);
     if (value && value.length <= 100) parts.push(`${tag}[${name}=${CSS.escape(value)}]`);

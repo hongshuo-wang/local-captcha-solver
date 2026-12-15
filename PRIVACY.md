@@ -45,7 +45,7 @@ Captcha Helper never clicks a submit button and never submits a form automatical
 
 ## Storage and deletion
 
-Settings, CAPTCHA bindings, permission state, and diagnostics are stored through the browser's extension storage APIs. Bindings store element-location rules, excluding URL query strings, fragments, image bytes, and input values. Users can remove a binding from the extension popup, clear diagnostics from the settings page, and remove all locally stored extension data by uninstalling the extension or clearing its storage through the browser.
+Settings, CAPTCHA bindings, permission state, and diagnostics are stored through the browser's extension storage APIs. Bindings store element-location rules, excluding URL query strings, fragments, image bytes, and input values. New bindings omit temporary Element Plus IDs of the form `el-id-<number>-<number>`. Users can remove a binding from the extension popup, clear diagnostics from the settings page, and remove all locally stored extension data by uninstalling the extension or clearing its storage through the browser.
 
 ## Network activity and third parties
 
@@ -83,7 +83,7 @@ Captcha Helper 在用户设备本地处理验证码，不会把验证码图片�
 
 用户可以为静态 OCR 选择所有 HTTP/HTTPS 网站，或只选择指定网站。当跨域验证码无法直接读取时，扩展会在内存中截取来源标签页的可见区域，裁出验证码后在本地识别；完整截图不会保存、记入诊断、上传或发送给网页。授权窗口会说明浏览器要求的 `<all_urls>` 权限，并让用户选择将当前网站加入已选名单，或启用所有 HTTP/HTTPS 网站。两个选项申请相同的浏览器截图权限，所选运行模式决定插件在哪些网站自动工作，单独禁用的网站仍会排除。用户主动识别时也可以使用浏览器提供的 `activeTab` 临时权限。Chrome 和 Edge 用户还可以单独设置滑块网站范围。网站权限仅用于读取验证码图片、运行网页辅助脚本，并在用户授权的流程中填写匹配输入框。扩展不会点击提交按钮，也不会自动提交表单。Chrome 和 Edge 构建中的滑块 Beta 声明浏览器调试权限以发送可信拖动，浏览器可能在安装或升级时要求用户确认；滑块可以从弹窗或页面手动处理，也可以在设置中配置自动处理的网站范围。每次操作后都会立即断开调试连接。
 
-设置、验证码绑定、权限状态和诊断记录通过浏览器扩展存储接口保存在本地。绑定保存网站来源、页面路径和元素定位规则，不包含网址查询参数、片段、图片字节或输入框内容。用户可以在扩展面板删除绑定、在设置页面清除诊断记录，也可以通过卸载扩展或清除扩展存储删除全部本地数据。
+设置、验证码绑定、权限状态和诊断记录通过浏览器扩展存储接口保存在本地。绑定保存网站来源、页面路径和元素定位规则，不包含网址查询参数、片段、图片字节或输入框内容。新绑定会跳过 Element Plus 生成的 `el-id-数字-数字` 格式的临时 ID。用户可以在扩展面板删除绑定、在设置页面清除诊断记录，也可以通过卸载扩展或清除扩展存储删除全部本地数据。
 
 识别模型、ONNX 运行时、WebAssembly 运行时、脚本和样式全部随扩展打包。扩展不会下载或执行远程代码，也不会向外部服务器发送识别请求。
 

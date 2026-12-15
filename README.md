@@ -71,6 +71,8 @@ When automatic detection misses a CAPTCHA, open it on the page and expand **Canâ
 
 Bindings are saved locally for the website origin (scheme, hostname, and port) and current page path. Targets are located again after an image refresh, popup reopening, or page reload. Rebind or remove them from the extension popup. Automatic handling follows the existing text and slider site switches.
 
+If a binding on an Element Plus form worked only once, rebind it after updating. New bindings skip temporary IDs that can change when the form reopens.
+
 Text bindings support images and editable text fields in the current document. Slider bindings use the existing single-gap puzzle workflow. Missing or ambiguous targets and unsupported slider geometry stop processing. Open the CAPTCHA again or rebind its targets. Elements inside iframes or Shadow DOM are not currently supported. Recognition confidence, existing-input protection, and slider stopping conditions still apply.
 
 ### Puzzle sliders

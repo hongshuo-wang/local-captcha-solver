@@ -13,6 +13,36 @@ const markup = '<div id="dialog"><img class="picture" width="120" height="40" sr
 const acquire = async () => ({ state: 'ready' as const, dataUrl: 'data:image/png;base64,AQ==', mimeType: 'image/png', revision: 'r1' });
 
 describe('saved CAPTCHA targets', () => {
+  it('keeps a binding after Element Plus regenerates field IDs and reuses an old ID elsewhere', () => {
+    const render = (prefix: number, index: number) => {
+      document.body.innerHTML = `<form>
+        <input id="el-id-${prefix}-1" class="el-input__inner" placeholder="Account">
+        <input id="el-id-${prefix}-${index}" class="el-input__inner" placeholder="Verification code">
+        <img class="el-image__inner">
+      </form>`;
+      return document.querySelector<HTMLInputElement>('input[placeholder="Verification code"]')!;
+    };
+    const first = render(314, 3);
+    const saved = { ...binding, image: selectorForBinding(document.querySelector('img')!)!, field: selectorForBinding(first)! };
+    const recreated = render(8257, 5);
+    expect(resolveTextBinding(saved)?.field).toBe(recreated);
+    document.querySelector('input')!.id = first.id;
+    expect(resolveTextBinding(saved)?.field).toBe(recreated);
+    recreated.after(recreated.cloneNode());
+    expect(resolveTextBinding(saved)).toBeUndefined();
+  });
+
+  it('ignores generated ancestor IDs and keeps explicit IDs as the preferred selector', () => {
+    document.body.innerHTML = `<div class="answer" id="el-id-42-1"><input></div>
+      <div><input id="el-id-answer-2" name="answer"></div>`;
+    const container = document.querySelector('.answer')!;
+    const field = container.querySelector('input')!;
+    const saved = selectorForBinding(field)!;
+    container.id = 'el-id-73-9';
+    expect(document.querySelector(saved)).toBe(field);
+    expect(selectorForBinding(document.querySelector('[name="answer"]')!)).toBe('input#el-id-answer-2');
+  });
+
   it('locates a recreated popup with a refreshed image and rejects duplicate visible targets', () => {
     document.body.innerHTML = markup;
     const original = resolveTextBinding(binding)!;
