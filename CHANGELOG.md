@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### 中文
+
+- 修复部分 Element Plus 表单刷新后找不到已绑定输入框的问题。受影响的用户请在更新后重新绑定一次。
+
+### English
+
+- Fixed an issue where a saved binding could lose track of its input after an Element Plus form reloaded. If this affected you, rebind once after updating.
+
 ## [1.4.1] - 2026-09-16
 
 ### 中文
