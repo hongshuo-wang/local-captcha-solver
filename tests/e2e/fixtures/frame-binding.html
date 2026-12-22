@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>CAPTCHA binding test page with a vendor frame</title>
+  <style>
+    body { margin: 0; padding: 40px; color: #253b31; background: #f5f6f2; font: 16px system-ui, sans-serif; }
+    iframe { display: block; margin-top: 18px; width: 460px; height: 460px; border: 1px solid #bbc9be; border-radius: 12px; background: #fff; }
+  </style>
+  <h1>Partner checkout</h1>
+  <label>Order note<input id="order-note" placeholder="Order note"></label>
+  <iframe title="Vendor verification" src="http://captcha-frame.e2e.test/frame-binding-frame.html"></iframe>
+</html>

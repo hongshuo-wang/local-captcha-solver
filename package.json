@@ -30,6 +30,7 @@
     "release:prepare": "node scripts/prepare-release.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e:extension": "playwright test -c playwright.extension.config.ts",
     "verify:slider": "vitest run tests/slider",
     "test:coverage": "vitest run --coverage",
     "assets:sync": "node scripts/sync-third-party-assets.mjs"
@@ -39,6 +40,7 @@
     "onnxruntime-web": "1.27.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.62.0",
     "@vitest/coverage-v8": "4.1.10",
     "happy-dom": "20.11.1",
     "typescript": "7.0.2",

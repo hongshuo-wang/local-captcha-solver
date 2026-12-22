@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>CAPTCHA binding test frame</title>
+  <style>
+    body { margin: 0; padding: 24px; color: #253b31; background: #fff; font: 15px system-ui, sans-serif; }
+    img { display: block; margin-bottom: 14px; width: 200px; height: 60px; }
+    label { display: block; }
+    input { font: inherit; padding: 8px; margin-top: 6px; }
+  </style>
+  <h2>Vendor verification</h2>
+  <img class="picture" alt="">
+  <label>Verification code<input id="vendor-answer" class="form-field" placeholder="Vendor code"></label>
+  <p id="status"></p>
+  <script>
+    window.__submitCount = 0;
+    document.querySelector('img.picture').src = '/fixtures/digits-002.png';
+    document.addEventListener('submit', (event) => { event.preventDefault(); window.__submitCount += 1; });
+  </script>
+</html>

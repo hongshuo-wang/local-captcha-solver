@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Validate version and bilingual notes
+        shell: bash
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          tag="v$version"
+          if [[ $GITHUB_REF_TYPE == tag ]]; then tag=$GITHUB_REF_NAME; fi
+          npm run release:prepare -- "$tag"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:e2e:extension
+      - run: npm run zip:chrome
+      - run: npm run zip:edge
+      - run: npm run zip:firefox
+      - run: npm run verify:firefox
+      - name: Verify packages and archive tagged sources
+        shell: bash
+        run: |
+          mkdir dist-release
+          base="local-captcha-solver-$VERSION"
+          for browser in chrome edge firefox; do
+            zip=".output/$base-$browser.zip"
+            unzip -tq "$zip"
+            unzip -p "$zip" manifest.json | jq -e --arg v "$VERSION" \
+              '.version == $v and .manifest_version == 3 and ((.host_permissions // []) | length == 0)'
+            for file in LICENSE THIRD_PARTY_NOTICES.md third_party/*.txt third_party/*.md; do
+              unzip -p "$zip" "$file" | cmp - "$file"
+            done
+            cp "$zip" dist-release/
+          done
+          git archive --format=zip -o "dist-release/$base-public-source.zip" "$GITHUB_SHA"
+          cp .output/release-notes.md dist-release/
+          cd dist-release
+          sha256sum "$base"-*.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.ref_type == 'tag'
+        with:
+          name: release-files
+          path: dist-release/
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: release-files
+      - name: Create GitHub Release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md *.zip SHA256SUMS.txt

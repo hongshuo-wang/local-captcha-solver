@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>创建账号 - Generic Activator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 48px auto; max-width: 420px; color: #1f2937; }
+    h1 { font-size: 20px; }
+    .row { display: flex; gap: 12px; margin: 12px 0; align-items: center; }
+    input { flex: 1; padding: 10px; font-size: 14px; }
+    button { padding: 0 16px; font-size: 14px; height: 40px; border: 1px solid #d1d5db; background: #f9fafb; }
+    #send-code { min-width: 132px; }
+    .submit { width: 100%; background: #2563eb; color: #fff; border: 0; }
+  </style>
+</head>
+<body>
+  <h1>创建账号</h1>
+  <form>
+    <div class="row"><input name="phone" placeholder="手机号" inputmode="tel"></div>
+    <div class="row"><input name="code" placeholder="短信验证码" maxlength="6"><button type="button" id="send-code">发送验证码</button></div>
+    <button class="submit" type="submit">注册</button>
+  </form>
+  <script>
+    window.__activatorClicks = 0;
+    document.getElementById('send-code').addEventListener('click', () => {
+      window.__activatorClicks += 1;
+    });
+  </script>
+</body>
+</html>
