@@ -1,0 +1,45 @@
+:root, :host {
+  color-scheme: light dark;
+  --ch-canvas: #f3f5f7;
+  --ch-surface: #ffffff;
+  --ch-soft: #edf1f4;
+  --ch-text: #17212b;
+  --ch-muted: #5f6c78;
+  --ch-line: #dbe2e8;
+  --ch-accent: #1f6b4a;
+  --ch-accent-hover: #17543a;
+  --ch-on-accent: #f7fbf8;
+  --ch-brand: #18362d;
+  --ch-on-brand: #f7fbf8;
+  --ch-brand-muted: #b9d5c9;
+  --ch-switch-off: color-mix(in srgb, var(--ch-muted) 36%, var(--ch-surface));
+  --ch-knob: white;
+  --ch-danger: #b3261e;
+  --ch-warning: #8a5a00;
+  --ch-shadow: 0 16px 48px rgba(23, 33, 43, .10), 0 2px 6px rgba(23, 33, 43, .05);
+  --ch-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* Page overlays share one layer; the binding picker takes precedence during selection. */
+  --ch-layer-status: 2147483000;
+  --ch-layer-picker: 2147483647;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --ch-canvas: #30343a;
+    --ch-surface: #393e45;
+    --ch-soft: #424951;
+    --ch-text: #e0e4e8;
+    --ch-muted: #bac3cc;
+    --ch-line: #535b64;
+    --ch-accent: #88d5b0;
+    --ch-accent-hover: #a0dfc1;
+    --ch-on-accent: #19372b;
+    --ch-brand: #304b41;
+    --ch-on-brand: #e4eee9;
+    --ch-brand-muted: #cee0d9;
+    --ch-knob: #e4e9ed;
+    --ch-danger: #ffb4ab;
+    --ch-warning: #f5c26b;
+    --ch-shadow: 0 12px 32px rgba(16, 20, 24, .18), 0 2px 6px rgba(16, 20, 24, .10);
+  }
+  .switch input:checked + span { --ch-knob: var(--ch-on-accent); }
+}

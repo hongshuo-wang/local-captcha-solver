@@ -1,0 +1,15 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noUncheckedIndexedAccess": false,
+    "strict": true
+  },
+  "exclude": [
+    "tmp/**",
+    "training/ppocrv6-captcha/assets/**",
+    "training/ppocrv6-captcha/output/**"
+  ]
+}

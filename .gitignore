@@ -1,0 +1,63 @@
+# Local worktrees and installed packages
+.worktrees/
+node_modules/
+
+# OS and language caches
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Local credentials and maintainer-only files
+.env
+.env.*
+!.env.example
+.internal/
+
+# Build and test output
+.pi/
+.output/
+tmp/
+.wxt/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Benchmark reports are reproducible output. Generated fixtures are committed.
+benchmark/results/
+benchmark/models/
+training/ppocrv6-captcha/assets/
+training/ppocrv6-captcha/output/
+training/ppocrv6-captcha/.venv/
+training/ppocrv6-captcha/downloads/
+training/ppocrv6-captcha/extracted/
+!benchmark/fixtures/
+!benchmark/fixtures/**
+# Local evaluation permission does not include redistribution of new screenshots.
+/benchmark/fixtures/real/**
+/benchmark/.corpus.real.*
+/benchmark/corpus.real.local.json
+/plans/01-model-coverage-and-runtime-remediation.md
+/training/ppocrv6-captcha/reference-*
+!benchmark/corpus/
+!benchmark/corpus/**
+
+# Runtime assets are deliberately pinned and committed.
+!public/models/
+!public/models/**
+!public/ort/
+!public/ort/**
+
+# Public project documentation is source, even when a global gitignore excludes docs/.
+!docs/
+docs/*
+!docs/assets/
+!docs/assets/**
+!docs/model-training.md
+!docs/production-model-reproduction.md
+!docs/quality-report.md
+
+# Locally generated training data (regenerable from the recipe; never redistributed)
+/training/ppocrv6-captcha/data/*
+!/training/ppocrv6-captcha/data/README.md
+!/training/ppocrv6-captcha/data/licenses.json

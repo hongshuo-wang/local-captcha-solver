@@ -1,0 +1,55 @@
+{
+  "name": "local-captcha-solver",
+  "version": "2.0.0",
+  "description": "Local, privacy-first text CAPTCHA recognition for Chrome, Edge, and Firefox.",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hongshuo-wang/local-captcha-solver.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hongshuo-wang/local-captcha-solver/issues"
+  },
+  "homepage": "https://github.com/hongshuo-wang/local-captcha-solver#readme",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "postinstall": "wxt prepare",
+    "dev": "wxt",
+    "build": "wxt build -b chrome",
+    "build:edge": "wxt build -b edge",
+    "build:firefox": "wxt build -b firefox --mv3",
+    "zip": "npm run zip:chrome",
+    "zip:chrome": "wxt zip -b chrome",
+    "zip:edge": "wxt zip -b edge",
+    "zip:firefox": "wxt zip -b firefox --mv3",
+    "verify:firefox": "node scripts/verify-firefox-build.mjs",
+    "release:prepare": "node scripts/prepare-release.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify:slider": "vitest run tests/slider",
+    "test:coverage": "vitest run --coverage",
+    "assets:sync": "node scripts/sync-third-party-assets.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.2.0",
+    "onnxruntime-web": "1.27.0"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "4.1.10",
+    "happy-dom": "20.11.1",
+    "typescript": "7.0.2",
+    "vitest": "4.1.10",
+    "wxt": "0.21.2"
+  },
+  "overrides": {
+    "esbuild": "0.28.1",
+    "fx-runner": "1.5.0",
+    "shell-quote": "1.10.0",
+    "tmp": "0.2.7",
+    "uuid": "11.1.1"
+  }
+}

@@ -1,0 +1,25 @@
+@import '../../src/ui/theme.css';
+
+:root { color-scheme: light dark; font: 14px var(--ch-font); color: var(--ch-text); background: var(--ch-canvas); }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 520px; padding: 20px; margin: auto; }
+header { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+h1 { margin: 16px 0 8px; font-size: 23px; letter-spacing: -.5px; }
+p { line-height: 1.55; margin: 8px 0; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; padding: 10px 0; border-block: 1px solid var(--ch-line); font-size: 12px; }
+dt { color: var(--ch-muted); }
+dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+.permission { font-size: 13px; }
+.choices { display: grid; gap: 10px; margin: 14px 0 8px; }
+button { font: inherit; cursor: pointer; }
+.choices button { text-align: left; padding: 10px 14px; color: inherit; background: var(--ch-surface); border: 1px solid var(--ch-line); border-radius: 8px; }
+.choices strong { display: block; font-size: 14px; margin-bottom: 5px; }
+.choices span { display: block; color: var(--ch-muted); font-size: 12px; line-height: 1.6; }
+.choices button:hover { border-color: var(--ch-accent); background: var(--ch-soft); }
+button:focus-visible { outline: 3px solid var(--ch-accent); outline-offset: 3px; }
+button:disabled { opacity: .6; cursor: default; }
+.local { font-size: 12px; color: var(--ch-muted); }
+[data-status] { font-size: 13px; color: var(--ch-warning); }
+[data-status]:empty { display: none; }
+.cancel { background: none; color: inherit; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; }
