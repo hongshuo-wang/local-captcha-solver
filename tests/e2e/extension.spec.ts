@@ -117,6 +117,15 @@ async function openActionPopup(activePage: Page): Promise<Page> {
   return popup;
 }
 
+async function saveSliderToggleAndClose(popup: Page, enabled: boolean): Promise<void> {
+  const toggle = popup.locator('[data-slider-enabled]');
+  await toggle.setChecked(enabled);
+  // The native checkbox changes before the popup finishes saving the setting.
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).toBeChecked({ checked: enabled });
+  await popup.close();
+}
+
 async function openOptionsPage(): Promise<Page> {
   const page = await context.newPage();
   await page.goto(`${extensionOrigin}/options.html`);
@@ -851,8 +860,7 @@ test('binds popup slider parts and automatically handles the saved targets after
   await expect(page.locator('#outcome')).toBeEmpty();
   const automatic = await openActionPopup(page);
   await automatic.locator('[data-page-options] > summary').click();
-  await automatic.locator('[data-slider-enabled]').check();
-  await automatic.close();
+  await saveSliderToggleAndClose(automatic, true);
   await page.bringToFront();
   await expect(page.locator('#outcome')).toHaveText('滑动成功!', { timeout: 30_000 });
   await page.close();
@@ -863,9 +871,7 @@ test('preserves search input until the user submits with automatic slider handli
   const popup = await openActionPopup(page);
   await popup.locator('[data-page-options] > summary').click();
   const wasEnabled = await popup.locator('[data-slider-enabled]').isChecked();
-  await popup.locator('[data-slider-enabled]').check();
-  await expect(popup.locator('[data-slider-enabled]')).toBeChecked();
-  await popup.close();
+  await saveSliderToggleAndClose(popup, true);
 
   try {
     for (let visit = 0; visit < 2; visit += 1) {
@@ -892,8 +898,7 @@ test('preserves search input until the user submits with automatic slider handli
     if (!wasEnabled) {
       const restorePopup = await openActionPopup(page);
       await restorePopup.locator('[data-page-options] > summary').click();
-      await restorePopup.locator('[data-slider-enabled]').uncheck();
-      await restorePopup.close();
+      await saveSliderToggleAndClose(restorePopup, false);
     }
     await page.close();
   }
