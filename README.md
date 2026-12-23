@@ -157,6 +157,8 @@ npm run release:prepare -- v2.0.0
 
 `release:prepare` checks the version and extracts the bilingual release notes locally. The maintainers keep training and full model evaluation tools separately. Repeating the full evaluation also requires authorized access to the frozen datasets.
 
+Maintainers: [configure store submissions, dry-run a release, or retry one store](.github/STORE_PUBLISHING.md#english).
+
 Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 ## Support

@@ -1,0 +1,142 @@
+name: Publish stores
+run-name: Stores · ${{ inputs.tag || github.event.release.tag_name }} · ${{ inputs.store || 'all enabled' }} · ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run != 'false' && 'dry run' || 'submit' }}
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable release (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+      store:
+        description: Target store (all enabled stores for submission)
+        required: true
+        type: choice
+        options: [all, chrome, edge, firefox]
+        default: all
+      dry_run:
+        description: Check packages and local configuration only
+        type: boolean
+        default: true
+      retry_unconfirmed:
+        description: I verified the previous attempt was not submitted (one store only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DRY_RUN: ${{ toJSON(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run != 'false') }}
+  RETRY_UNCONFIRMED: ${{ toJSON(inputs.retry_unconfirmed == true) }}
+  STORE_TARGETS: ${{ vars.STORE_TARGETS }}
+
+jobs:
+  prepare:
+    if: >-
+      github.repository == 'hongshuo-wang/local-captcha-solver' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+       (github.event_name == 'release' && !github.event.release.draft &&
+        !github.event.release.prerelease && vars.STORE_TARGETS != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    outputs:
+      stores: ${{ steps.verify.outputs.stores }}
+      tag: ${{ steps.verify.outputs.tag }}
+      commit: ${{ steps.verify.outputs.commit }}
+      revision: ${{ steps.verify.outputs.revision }}
+      digest: ${{ steps.verify.outputs.digest }}
+      artifact: ${{ steps.files.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Verify published release and build provenance
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          STORE: ${{ inputs.store || 'all' }}
+        run: node scripts/store-release.mjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: files
+        with:
+          name: verified-stores-${{ github.run_attempt }}
+          path: store-packages/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: prepare
+    name: ${{ matrix.store }} · ${{ needs.prepare.outputs.tag }}
+    strategy:
+      fail-fast: false
+      matrix:
+        store: ${{ fromJSON(needs.prepare.outputs.stores) }}
+    concurrency:
+      group: store-${{ matrix.store }}-${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run != 'false' && 'check' || 'submit' }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: store-${{ matrix.store }}
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+      COMMIT: ${{ needs.prepare.outputs.commit }}
+      STORE: ${{ matrix.store }}
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+          path: store-packages
+      - name: Check artifact before loading credentials
+        working-directory: store-packages
+        env:
+          DIGEST: ${{ needs.prepare.outputs.digest }}
+        run: |
+          printf '%s  SHA256SUMS.txt\n' "$DIGEST" | sha256sum --check --strict
+          sha256sum --check --strict SHA256SUMS.txt
+      - name: Check configuration without passing keys to the script
+        if: env.DRY_RUN == 'true'
+        env:
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID && 'set' || '' }}
+          CHROME_SERVICE_ACCOUNT_JSON: ${{ secrets.CHROME_SERVICE_ACCOUNT_JSON && 'set' || '' }}
+          EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID && 'set' || '' }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID && 'set' || '' }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY && 'set' || '' }}
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER && 'set' || '' }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET && 'set' || '' }}
+        run: node scripts/submit-store.mjs
+      - name: Submit for review
+        if: env.DRY_RUN == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_JSON: ${{ matrix.store == 'chrome' && secrets.CHROME_SERVICE_ACCOUNT_JSON || '' }}
+          EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ matrix.store == 'edge' && secrets.EDGE_CLIENT_ID || '' }}
+          EDGE_API_KEY: ${{ matrix.store == 'edge' && secrets.EDGE_API_KEY || '' }}
+          FIREFOX_JWT_ISSUER: ${{ matrix.store == 'firefox' && secrets.FIREFOX_JWT_ISSUER || '' }}
+          FIREFOX_JWT_SECRET: ${{ matrix.store == 'firefox' && secrets.FIREFOX_JWT_SECRET || '' }}
+        run: node scripts/submit-store.mjs
