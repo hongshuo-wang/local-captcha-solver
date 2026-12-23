@@ -4,7 +4,7 @@
   <p>在 Chrome、Edge 和 Firefox 本地识别常见静态文字验证码。</p>
   <p><a href="README.md">English</a></p>
   <p>
-    <a href="https://github.com/hongshuo-wang/local-captcha-solver/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongshuo-wang/local-captcha-solver/ci.yml?branch=main&label=CI" alt="CI 状态"></a>
+    <a href="https://github.com/hongshuo-wang/local-captcha-solver/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongshuo-wang/local-captcha-solver/release.yml?branch=master&label=CI" alt="CI 状态"></a>
     <a href="https://github.com/hongshuo-wang/local-captcha-solver/releases"><img src="https://img.shields.io/github/v/release/hongshuo-wang/local-captcha-solver?display_name=tag&sort=semver" alt="最新版本"></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/hongshuo-wang/local-captcha-solver" alt="AGPL-3.0 许可证"></a>
     <a href="https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3"><img src="https://img.shields.io/badge/Chrome-MV3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3"></a>
@@ -128,7 +128,7 @@ npm run build
 
 ### 训练数据
 
-模型卡记录了本次续训的 320,000 行数据：100,000 行合成数据和从平衡清单抽取的 220,000 行。基础验证集与压力集分开评测。
+最后一个训练阶段使用了 320,000 条记录：100,000 条合成样本，另有 220,000 条从合成数据和公开数据组成的平衡清单中抽取。基础验证集与压力集分开评测。[模型来源说明](third_party/captcha-ctc-model-NOTICE.md)列出了上游模型、数据集版本、许可和 SHA-256 校验值。
 
 任何 `group` 都不能跨越数据划分，冻结基准图片的哈希会被训练与验证预检拒绝。合成生成器覆盖字体、颜色和对比度、旋转、错切、字符间距、波形、描边、阴影、噪点、干扰线、模糊、重采样和压缩退化。
 
@@ -140,17 +140,22 @@ npm run build
 
 ## 开发
 
-本仓库包含 2.0.0 扩展源码、构建资源和可独立运行的单元测试。上方数据来自历史评测。完整评测需要另行授权的冻结数据及维护仓库的评测工具。训练、浏览器端到端测试和发布验收由维护仓库管理。
+本仓库包含单元测试、[Chromium 端到端测试](tests/e2e/)和[发布检查](.github/workflows/release.yml)。端到端测试使用本地测试页面，并为测试版预先授予网站权限。日常使用前，请重新运行对应浏览器的常规构建命令，让网站权限恢复为可选。
 
 ```sh
 npm ci
 npm run typecheck
 npm test
+npx --no-install playwright install chromium
+npm run test:e2e:extension
 npm run build
 npm run build:edge
 npm run build:firefox
 npm run verify:firefox
+npm run release:prepare -- v2.0.0
 ```
+
+`release:prepare` 在本地核对版本号并提取双语发布说明。模型训练和完整评测工具由维护者另行管理。复跑完整评测还需获得冻结数据集的访问授权。
 
 安全问题请按照 [SECURITY.md](SECURITY.md) 私下报告。
 
@@ -166,4 +171,4 @@ npm run verify:firefox
 
 ## 许可证
 
-源代码使用 [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)。内置模型、运行时组件、数据集、字体和派生资源保留各自的声明与许可证，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `third_party/`。
+源代码采用 [GNU Affero General Public License v3.0（AGPL-3.0-only）](LICENSE)。扩展内置训练好的模型，不包含训练数据集和生成样本所用的字体。组件和数据的许可见[第三方声明](THIRD_PARTY_NOTICES.md)。

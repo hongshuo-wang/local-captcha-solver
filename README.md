@@ -4,7 +4,7 @@
   <p>Local, privacy-first text CAPTCHA recognition for Chrome, Edge, and Firefox.</p>
   <p><a href="README.zh-CN.md">简体中文</a></p>
   <p>
-    <a href="https://github.com/hongshuo-wang/local-captcha-solver/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongshuo-wang/local-captcha-solver/ci.yml?branch=main&label=CI" alt="CI status"></a>
+    <a href="https://github.com/hongshuo-wang/local-captcha-solver/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongshuo-wang/local-captcha-solver/release.yml?branch=master&label=CI" alt="CI status"></a>
     <a href="https://github.com/hongshuo-wang/local-captcha-solver/releases"><img src="https://img.shields.io/github/v/release/hongshuo-wang/local-captcha-solver?display_name=tag&sort=semver" alt="Latest release"></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/hongshuo-wang/local-captcha-solver" alt="AGPL-3.0 license"></a>
     <a href="https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3"><img src="https://img.shields.io/badge/Chrome-MV3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3"></a>
@@ -128,7 +128,7 @@ The fixed alphabet contains 70 visible characters; class 0 is the CTC blank. The
 
 ### Training data
 
-The model card records 320,000 continuation rows: 100,000 synthetic and 220,000 sampled from the balanced list. The base and stress validation sets are separate.
+The final training stage used 320,000 entries: 100,000 synthetic examples and 220,000 entries sampled from a balanced mix of synthetic and public data. The base and stress validation sets are separate. The [model notice](third_party/captcha-ctc-model-NOTICE.md) lists the upstream checkpoint, dataset versions, licenses and SHA-256 checksums.
 
 Groups never cross splits, and frozen benchmark hashes are rejected from training and validation. The synthetic generator covers font variation, color and contrast, rotation, shear, spacing, waves, outlines, shadows, noise, interference lines, blur, resampling, and compression artifacts.
 
@@ -140,17 +140,22 @@ Accuracy was 58.71% on a separate synthetic stress set and 1/8 on the small set 
 
 ## Development
 
-This repository contains the 2.0.0 extension source, build assets and self-contained unit tests. The figures above are historical. A full evaluation requires the separately authorized frozen data and the maintainer repository’s evaluation tools. Training, browser end-to-end tests and release checks are maintained separately.
+This repository includes unit tests, [Chromium end-to-end tests](tests/e2e/) with local fixtures and [release checks](.github/workflows/release.yml). The end-to-end tests build the extension with site access pre-granted. Before loading it for everyday use, run the regular build for your browser to make site access optional again.
 
 ```sh
 npm ci
 npm run typecheck
 npm test
+npx --no-install playwright install chromium
+npm run test:e2e:extension
 npm run build
 npm run build:edge
 npm run build:firefox
 npm run verify:firefox
+npm run release:prepare -- v2.0.0
 ```
+
+`release:prepare` checks the version and extracts the bilingual release notes locally. The maintainers keep training and full model evaluation tools separately. Repeating the full evaluation also requires authorized access to the frozen datasets.
 
 Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
@@ -166,4 +171,4 @@ Thank you for using the project, sharing feedback, and supporting its developmen
 
 ## License
 
-Source code is available under the [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE). Bundled models, runtime components, datasets, fonts, and derived assets retain their respective notices and licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `third_party/`.
+The source code is licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0-only)](LICENSE). The extension includes the trained model, but not the training datasets or fonts used to generate samples. See the [third-party notices](THIRD_PARTY_NOTICES.md) for component and data licenses.
