@@ -1,98 +1,72 @@
-<div align="center">
-  <img src="public/brand/captcha-helper.svg" width="112" height="112" alt="Captcha Helper logo">
-  <h1>Captcha Helper</h1>
-  <p>Local, privacy-first text CAPTCHA recognition for Chrome, Edge, and Firefox.</p>
-  <p><a href="README.zh-CN.md">简体中文</a></p>
-  <p>
-    <a href="https://github.com/hongshuo-wang/local-captcha-solver/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongshuo-wang/local-captcha-solver/release.yml?branch=master&label=CI" alt="CI status"></a>
-    <a href="https://github.com/hongshuo-wang/local-captcha-solver/releases"><img src="https://img.shields.io/github/v/release/hongshuo-wang/local-captcha-solver?display_name=tag&sort=semver" alt="Latest release"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/hongshuo-wang/local-captcha-solver" alt="AGPL-3.0 license"></a>
-    <a href="https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3"><img src="https://img.shields.io/badge/Chrome-MV3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3"></a>
-    <a href="https://extensionworkshop.com/documentation/develop/manifest-v3-migration-guide/"><img src="https://img.shields.io/badge/Firefox-MV3-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Manifest V3"></a>
-    <a href="https://linux.do"><img src="https://img.shields.io/badge/linux.do-community-1f1f1f" alt="linux.do community"></a>
-  </p>
-</div>
+![Captcha Helper reads 14975 on the device and fills the verification field, leaving the form ready for review](docs/assets/autofill-en.webp)
 
-![Captcha Helper guided selection of a CAPTCHA and its input](public/guide/binding-en.png)
+<p align="center">
+  <strong><a href="https://chromewebstore.google.com/detail/captcha-helper-%E6%9C%AC%E5%9C%B0%E9%AA%8C%E8%AF%81%E7%A0%81%E5%8A%A9%E6%89%8B/jdpjgicecfidnfbpfdnihpjhpjcahada">Chrome Web Store</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://microsoftedge.microsoft.com/addons/detail/captcha-helper-%E6%9C%AC%E5%9C%B0%E9%AA%8C%E8%AF%81%E7%A0%81%E5%8A%A9%E6%89%8B/pibbaaacfjbfcoahjfhnbfdlefgjfbfd">Edge Add-ons</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://addons.mozilla.org/firefox/addon/captcha-helper/">Firefox Add-ons</a></strong> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-Captcha Helper is an open-source browser extension for Chrome, Edge, and Firefox that recognizes common static text CAPTCHAs entirely on the user's device. Chrome and Edge builds can also handle single-gap puzzle sliders. It can fill a reliable text result into one matching empty field, but it never clicks a submit button or submits a form.
+**Captcha Helper** is an open-source browser extension that reads digits, uppercase and lowercase English letters, alphanumeric codes and one-step arithmetic in static images. If the image says `20+22=?`, it works out `42`. You review the answer and submit the form.
 
-There is no account, advertising, telemetry, remote OCR service, or runtime model download. Users can authorize every HTTP/HTTPS site or maintain an exact list of allowed sites.
+The model ships with the extension. Images and answers stay on your device. No account, ads or telemetry. [Privacy policy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/hongshuo-wang/local-captcha-solver/issues)
 
-## Supported scope
+<details>
+<summary>Install from GitHub or build from source</summary>
 
-The project intentionally supports one static image containing:
+Download the ZIP for your browser and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/hongshuo-wang/local-captcha-solver/releases). Verify the checksum and unzip the package. To build from source instead, install Node.js 22 or later, run `npm ci` in the project root and use the command for your browser.
 
-- digits;
-- uppercase or lowercase English letters;
-- alphanumeric strings; or
-- one-step integer arithmetic using `+`, `-`, `*`, `/`, `x`, `X`, `×`, or `÷`.
+| Browser | Build command and output | Load the extension |
+| --- | --- | --- |
+| Chrome | `npm run build` → `.output/chrome-mv3` | At `chrome://extensions`, enable Developer mode and load the unpacked directory. |
+| Edge | `npm run build:edge` → `.output/edge-mv3` | At `edge://extensions`, enable Developer mode and load the unpacked directory. |
+| Firefox 142+ | `npm run build:firefox` → `.output/firefox-mv3` | At `about:debugging#/runtime/this-firefox`, load the directory’s `manifest.json` as a temporary add-on. Reload it after restarting Firefox. |
 
-Arithmetic images may end in `=?`, `=`, `?`, or no suffix. Subtraction produces nonnegative answers and division must be exact. Image selection, animation, behavioral challenges, non-Latin scripts, decimals, remainders, negative results, and multi-step mathematics are outside the static OCR scope.
+</details>
 
-The separate puzzle-slider Beta supports desktop Chrome/Edge single-gap horizontal challenges with stable visible image resources. It is provider-neutral and has been checked with the [GeeTest demo](https://2captcha.com/demo/geetest) and the Aliyun popup puzzle on the Z.ai sign-in page. In Settings, slider handling can be configured for all HTTP/HTTPS sites or for an exact list of sites. It uses the browser `debugger` permission to send trusted drag input, and the browser may show a confirmation prompt during installation or an upgrade. Ambiguous, changing, low-confidence, or rejected challenges are left for the user.
+## Quick start
 
-## Installation
+1. **Choose a site.** Keep the default **Selected sites only** during setup. Visit a site you use, open the extension and choose **Allow this site**. You can also choose **All sites** in Settings for regular HTTP/HTTPS pages.
+2. **Read a CAPTCHA.** On an allowed site, the extension fills in a reliable answer when exactly one empty field matches. To run it yourself, choose **Recognize this page** in the popup, middle-click the image (the default shortcut) or use its context menu.
+3. **Review and submit.** Check the result beside the image or field. Choose **Fill** or **Copy** if prompted. The extension never clicks a submit button or submits a form.
 
-### Browser stores
+Want to try it first? Use the local example at the end of setup. To pause automatic recognition for one site, turn off **Automatic recognition on this site** in the popup.
 
-Install the extension directly from the official browser stores:
+### Missed a CAPTCHA? Show the extension where it is
 
-- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/captcha-helper-%E6%9C%AC%E5%9C%B0%E9%AA%8C%E8%AF%81%E7%A0%81%E5%8A%A9%E6%89%8B/pibbaaacfjbfcoahjfhnbfdlefgjfbfd)
-- [Chrome Web Store](https://chromewebstore.google.com/detail/captcha-helper-%E6%9C%AC%E5%9C%B0%E9%AA%8C%E8%AF%81%E7%A0%81%E5%8A%A9%E6%89%8B/jdpjgicecfidnfbpfdnihpjhpjcahada?hl=zh-CN&utm_source=ext_sidebar)
+With the CAPTCHA visible, open the extension and expand **Manual binding**. Under **Text CAPTCHA**, choose **Start binding**. Click the **image**, then the **input field**. Check the green outlines and choose **Save & recognize** (**Save** on narrow screens). Go back a step to change a selection, or press Esc to cancel.
 
-### GitHub Release
+![Start binding in the popup on the left. The page on the right highlights the selected image and input field above the Save toolbar.](docs/assets/binding-en.webp)
 
-Download the ZIP for your browser and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/hongshuo-wang/local-captcha-solver/releases), then verify its checksum. Chrome and Edge load the extracted directory from their developer-mode extension pages. Firefox loads `manifest.json` from the extracted Firefox directory through `about:debugging#/runtime/this-firefox`; a manually loaded Firefox extension remains installed until Firefox restarts.
+Bindings stay on your device and apply to the page’s origin (scheme, hostname and port) and path. When the code refreshes or you revisit the page, the extension looks for those targets again. You can rebind or remove them in the popup if the layout changes.
 
-### Build from source
+<details>
+<summary>What if the CAPTCHA is inside an embedded page?</summary>
 
-Requirements: Node.js 22 or later and npm. The Firefox build requires Firefox 142 or later. Run these commands in the extracted source directory:
+The image and field must share a document. Select the embedded page (iframe) containing both in the popup, grant access if prompted and start binding. The binding uses that frame’s origin and path. Shadow DOM targets are unsupported. If a target is missing or ambiguous, reopen the CAPTCHA or bind it again.
 
-```sh
-npm ci
-npm run build
-```
+</details>
 
-Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `.output/chrome-mv3`. For Edge, run `npm run build:edge` and load `.output/edge-mv3` from `edge://extensions`. For Firefox, run `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `.output/firefox-mv3/manifest.json`.
+### When does it fill in an answer?
 
-## Usage
+- **Automatic fill** requires 95% confidence by default. You can set it from 80% to 99% in Settings. A lower threshold fills more answers but risks more mistakes. Conflicting readings pause automatic filling.
+- **After a refresh**, the extension replaces its last answer only if the field still contains that value. With **Fill recognized results directly** enabled, a manual run can replace an earlier value. Edits made during recognition are preserved.
+- **Always digits on this site?** Choose **More → CAPTCHA type → Digits only** in the popup. The choice applies to that hostname across automatic recognition, the popup, shortcuts and the context menu. Switch back to **Automatic** at any time.
 
-1. Scroll from the welcome page into site access and filling preferences, or use the navigation buttons. Selected sites is the default. **Finish setup** saves your choices and requests any required site access. Revisit the journey from **Getting started** in the Settings sidebar.
-2. Keep automatic filling enabled for reliable results, and choose whether answers should be copied when no input is found. After setup, try local recognition or configure Chrome/Edge sliders in the same tab. Slider setup has a Back action and its own completion screen.
-3. Open the extension on a website. The popup offers the action for the current CAPTCHA; expand site settings to manage automatic handling and the text format.
-4. Review results beside the CAPTCHA or input. Choose Fill or Copy when confirmation is needed, then submit the form yourself.
+One-step integer arithmetic supports `+`, `-`, `*`, `/`, `x`, `X`, `×` and `÷`, with an optional `=?`, `=` or `?` suffix. Subtraction must give a nonnegative result and division must be exact. Static recognition excludes image selection, animation, behavioral challenges, non-Latin scripts, decimals and multi-step math.
 
-### Manual CAPTCHA binding
+### Puzzle sliders (Beta)
 
-When automatic detection misses a CAPTCHA, open it on the page and expand **Can’t find it? Choose its location** in the extension popup. Choose the CAPTCHA type, then **Start binding** and **Start selecting**. For text CAPTCHAs, select the image and input. For Chrome/Edge puzzle sliders, select the background image, drag handle, and an empty part of the track. Check the highlighted targets, then choose **Save & recognize**. Use **Back** to adjust a selection, **Move guide** to uncover a target, or Esc to cancel.
+Desktop **Chrome and Edge** also support horizontal puzzles with one gap. Choose sites separately under **Settings → Puzzle sliders**. You can start a manual run in the popup even when automatic handling is off. To bind a slider, select the background, the handle and an empty part of the track, in that order.
 
-Bindings are saved locally for the website origin (scheme, hostname, and port) and current page path. Targets are located again after an image refresh, popup reopening, or page reload. Rebind or remove them from the extension popup. Automatic handling follows the existing text and slider site switches.
+The browser may ask you to confirm the `debugger` permission. The extension connects only for the duration of a slider attempt. It stops if it cannot read the images reliably or if the gap or outcome is unclear. Use **More** to turn off automatic slider handling for the current site.
 
-For text bindings, select the document containing both the image and the editable field. If the popup lists an authorized iframe, choose it before selecting the targets. The binding uses that frame’s origin and path. Shadow DOM targets are unsupported. Missing or ambiguous targets and unsupported slider geometry stop processing. Open the CAPTCHA again or rebind its targets.
+## Privacy and permissions
 
-### Puzzle sliders
+Site rules, bindings and up to 50 sanitized diagnostic records stay on your device. The extension can write to the clipboard but cannot read it. See the [privacy policy](PRIVACY.md).
 
-Puzzle-slider controls are available in Chrome and Edge. Firefox provides the static CAPTCHA recognition workflow; use Chrome or Edge for the complete extension feature set.
-
-1. Open Settings -> Puzzle sliders.
-2. Choose `All sites` or `Selected sites only`. The selected-site mode is the safer default and lets you add exact hostnames.
-3. Confirm the browser `debugger` permission if the browser requests it. It is used only during a manual run or an automatic run on an enabled site, then detached.
-4. Test with the [GeeTest demo](https://2captcha.com/demo/geetest).
-
-The extension monitors enabled sites for a unique visible slider, waits for the page and user input to settle, verifies the challenge again before dragging, and stops instead of guessing when the geometry or result is uncertain. Manual handling from the popup is available even when automatic slider handling is off, subject to site access and debugger permission.
-
-In `All sites` mode, expand **Settings for this site** in the popup and turn off **Handle sliders automatically** to disable automatic slider handling for the current site. This choice persists across page reloads and browser restarts. Turn it back on in the popup or restore the site under Settings -> Puzzle sliders -> Disabled sites. The setting applies to the exact hostname and is stored separately from static CAPTCHA settings.
-
-### What’s new
-
-Every version update opens its introduction once. Version 1.4.0 introduces guided manual binding, a popup that adapts to the page, and results beside their targets. Use **What’s new** in the popup header to reopen the page. **Release history** in the popup footer or Settings → About lists all versions with dates and highlights. Each version has its own introduction and full release notes, available offline. Choose **Start using** to return to your work. Slider setup can be opened separately from Settings. The same full records are available in [CHANGELOG.md](CHANGELOG.md).
-
-Automatic filling requires one matching field and a result that meets the confidence threshold (default 95%, adjustable from 80% to 99%). Conflicting readings pause automatic filling. A refresh can replace the extension’s last answer only while the field still contains that value. With direct fill enabled, manual recognition can replace a pre-existing value. Edits made while recognition is pending are preserved.
-
-For sites with a known CAPTCHA alphabet, the popup can store an exact-host override for digits, English letters, alphanumeric text, or arithmetic. The selected alphabet constrains CTC decoding directly; it does not rewrite characters after recognition. Overrides apply to automatic, popup, shortcut, and context-menu recognition and can be restored to automatic detection from Settings.
-
-### Cross-origin CAPTCHA access
+<details>
+<summary>Why does the browser ask for all websites when I add just one?</summary>
 
 When a CAPTCHA image comes from another domain or port, the extension first tries to read the displayed image directly. If the browser restricts that access, it captures the source tab and crops the visible CAPTCHA locally.
 
@@ -100,9 +74,10 @@ If capture access is missing, a consent window shows the page and image origins 
 
 Manage the operating scope under **Settings → Static CAPTCHAs** and revoke browser access in the browser’s extension permission settings. The entire CAPTCHA must be visible. Full-page captures are never saved or uploaded.
 
-## Privacy and permissions
+</details>
 
-CAPTCHA images, recognition results, settings, and sanitized diagnostics remain in the browser. See the [Privacy Policy](PRIVACY.md) for the complete data-handling description.
+<details>
+<summary>What each browser permission does</summary>
 
 | Permission | Purpose |
 | --- | --- |
@@ -115,7 +90,12 @@ CAPTCHA images, recognition results, settings, and sanitized diagnostics remain 
 | `storage` | Store settings, permission state, model state, and up to 50 sanitized diagnostic records locally. |
 | Optional hosts | Grant page-helper access by site. Automatic cross-origin capture explains and requests `<all_urls>`; automatic operation follows the chosen website scope. Chrome/Edge puzzle-slider scope is managed independently. |
 
-## Model
+</details>
+
+## Model and evaluation
+
+<details>
+<summary>Bundled model and training data</summary>
 
 The repository bundles `phase1b-mixed-continuation` (2,247,919 bytes), derived from the PP-OCRv6 tiny recognition network. It uses a PPLCNetV4 tiny backbone and the CTC branch of PaddleOCR's recognition head:
 
@@ -132,13 +112,22 @@ The final training stage used 320,000 entries: 100,000 synthetic examples and 22
 
 Groups never cross splits, and frozen benchmark hashes are rejected from training and validation. The synthetic generator covers font variation, color and contrast, rotation, shear, spacing, waves, outlines, shadows, noise, interference lines, blur, resampling, and compression artifacts.
 
-### Quality
+</details>
+
+### Historical results
 
 In a historical test with the category supplied, the model got **9,558 of 10,000 synthetic images right** (95.58%). At the default 0.95 cutoff it accepted 9,087 (90.87%). Of those, 8,993 were correct: 98.97% of accepted results, **89.93% of all images**.
 
-Accuracy was 58.71% on a separate synthetic stress set and 1/8 on the small set of authorized real images. First-pass completion on web pages remains unmeasured.
+Accuracy was 58.71% on a separate synthetic stress set. The model got 1 of 8 authorized real images right. We haven’t measured how often it fills in the correct answer on a live page on the first try.
 
-## Development
+## Development and releases
+
+Each update opens its introduction once. Reopen it from **What’s new** in the popup. **More → Release history** includes introductions and full notes for every version, available offline.
+
+Maintainers: [publish a release, submit to stores or recover one store](.github/STORE_PUBLISHING.md#english). Report security issues privately using the [security policy](SECURITY.md).
+
+<details>
+<summary>Run tests and release checks</summary>
 
 This repository includes unit tests, [Chromium end-to-end tests](tests/e2e/) with local fixtures and [release checks](.github/workflows/release.yml). The end-to-end tests build the extension with site access pre-granted. Before loading it for everyday use, run the regular build for your browser to make site access optional again.
 
@@ -146,30 +135,33 @@ This repository includes unit tests, [Chromium end-to-end tests](tests/e2e/) wit
 npm ci
 npm run typecheck
 npm test
+node --test tests/release/store-release.test.mjs
 npx --no-install playwright install chromium
 npm run test:e2e:extension
 npm run build
 npm run build:edge
 npm run build:firefox
 npm run verify:firefox
-npm run release:prepare -- v2.0.0
+tag="v$(node -p 'require("./package.json").version')"
+npm run release:prepare -- "$tag"
 ```
 
 `release:prepare` checks the version and extracts the bilingual release notes locally. The maintainers keep training and full model evaluation tools separately. Repeating the full evaluation also requires authorized access to the frozen datasets.
 
-Maintainers: [configure store submissions, dry-run a release, or retry one store](.github/STORE_PUBLISHING.md#english).
-
-Report security issues privately as described in [SECURITY.md](SECURITY.md).
+</details>
 
 ## Support
 
-If Captcha Helper saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/hongshuowang) or use the WeChat code below. Any amount is appreciated, and all features are free to use.
+All features are free. You can [report an issue](https://github.com/hongshuo-wang/local-captcha-solver/issues), join the [Linux.do community](https://linux.do) or [buy me a coffee on Ko-fi](https://ko-fi.com/hongshuowang).
+
+<details>
+<summary>Support development via WeChat</summary>
 
 <img src="public/support/wechat.png" width="240" alt="WeChat collection QR code for Hongshuo Wang" />
 
-Scan with WeChat, or [save the image](public/support/wechat.png) and choose it from your album in WeChat’s scanner. Both support options are also available under **Buy me a coffee** in the extension’s popup footer or **Settings → About**.
+Scan with WeChat, or [save the image](public/support/wechat.png) and open it in WeChat’s scanner. You can also find it under **More → Support the developer** in the popup.
 
-Thank you for using the project, sharing feedback, and supporting its development.
+</details>
 
 ## License
 

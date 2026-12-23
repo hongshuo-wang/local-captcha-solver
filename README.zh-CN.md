@@ -1,98 +1,72 @@
-<div align="center">
-  <img src="public/brand/captcha-helper.svg" width="112" height="112" alt="Captcha Helper 标志">
-  <h1>Captcha Helper · 本地验证码助手</h1>
-  <p>在 Chrome、Edge 和 Firefox 本地识别常见静态文字验证码。</p>
-  <p><a href="README.md">English</a></p>
-  <p>
-    <a href="https://github.com/hongshuo-wang/local-captcha-solver/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongshuo-wang/local-captcha-solver/release.yml?branch=master&label=CI" alt="CI 状态"></a>
-    <a href="https://github.com/hongshuo-wang/local-captcha-solver/releases"><img src="https://img.shields.io/github/v/release/hongshuo-wang/local-captcha-solver?display_name=tag&sort=semver" alt="最新版本"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/hongshuo-wang/local-captcha-solver" alt="AGPL-3.0 许可证"></a>
-    <a href="https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3"><img src="https://img.shields.io/badge/Chrome-MV3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3"></a>
-    <a href="https://extensionworkshop.com/documentation/develop/manifest-v3-migration-guide/"><img src="https://img.shields.io/badge/Firefox-MV3-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Manifest V3"></a>
-    <a href="https://linux.do"><img src="https://img.shields.io/badge/linux.do-社区-1f1f1f" alt="linux.do 社区"></a>
-  </p>
-</div>
+![Captcha Helper 在本机识别图片中的 14975，填入验证码框，等待用户提交](docs/assets/autofill-zh.webp)
 
-![Captcha Helper 引导选择验证码图片与输入框](public/guide/binding-zh.png)
+<p align="center">
+  <strong><a href="https://chromewebstore.google.com/detail/captcha-helper-%E6%9C%AC%E5%9C%B0%E9%AA%8C%E8%AF%81%E7%A0%81%E5%8A%A9%E6%89%8B/jdpjgicecfidnfbpfdnihpjhpjcahada">Chrome 应用商店</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://microsoftedge.microsoft.com/addons/detail/captcha-helper-%E6%9C%AC%E5%9C%B0%E9%AA%8C%E8%AF%81%E7%A0%81%E5%8A%A9%E6%89%8B/pibbaaacfjbfcoahjfhnbfdlefgjfbfd">Edge 加载项</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://addons.mozilla.org/firefox/addon/captcha-helper/">Firefox 附加组件</a></strong> &nbsp;·&nbsp;
+  <a href="README.md">English</a>
+</p>
 
-Captcha Helper 是一款支持 Chrome、Edge 和 Firefox 的开源浏览器扩展，完全在用户设备上识别常见静态文字验证码。Chrome 和 Edge 构建还可以处理单缺口拼图滑块。它可以把可靠结果填入唯一匹配的空输入框，但不会点击提交按钮，也不会提交表单。
+**Captcha Helper · 本地验证码助手** 是一款开源浏览器扩展，支持静态图片中的数字、大小写英文字母、字母数字组合和一步算式。比如图片里是 `20+22=?`，它会算出 `42`，供你核对后提交。
 
-项目不需要账号，不包含广告和遥测，不依赖远程 OCR 服务，也不会在运行时下载模型。用户可以授权所有 HTTP/HTTPS 网站，也可以只维护一个精确的网站允许列表。
+识别模型随扩展安装，图片和结果留在本机。无需账号，没有广告或遥测。[隐私政策](PRIVACY.md) · [更新记录](CHANGELOG.md) · [问题反馈](https://github.com/hongshuo-wang/local-captcha-solver/issues)
 
-## 支持范围
+<details>
+<summary>从 GitHub 安装或从源码构建</summary>
 
-项目有意只支持包含以下内容的静态单图片验证码：
+从 [GitHub Releases](https://github.com/hongshuo-wang/local-captcha-solver/releases) 下载对应浏览器的 ZIP 和 `SHA256SUMS.txt`，校验后解压。若从源码构建，先安装 Node.js 22 或更高版本，在项目根目录运行 `npm ci`，再按下表构建。
 
-- 纯数字；
-- 大写或小写英文字母；
-- 英文字母与数字组合；
-- 使用 `+`、`-`、`*`、`/`、`x`、`X`、`×` 或 `÷` 的一步整数算术。
+| 浏览器 | 构建命令和输出目录 | 加载方式 |
+| --- | --- | --- |
+| Chrome | `npm run build` → `.output/chrome-mv3` | 在 `chrome://extensions` 打开开发者模式，加载已解压的目录。 |
+| Edge | `npm run build:edge` → `.output/edge-mv3` | 在 `edge://extensions` 打开开发者模式，加载已解压的目录。 |
+| Firefox 142+ | `npm run build:firefox` → `.output/firefox-mv3` | 在 `about:debugging#/runtime/this-firefox` 临时载入目录中的 `manifest.json`。重启后需重新载入。 |
 
-算式可以使用 `=?`、`=`、`?` 或无后缀形式。减法结果必须非负，除法必须整除。图片选择、动画、行为验证、非拉丁文字、小数、余数、负数结果和多步数学不在静态 OCR 范围内。
+</details>
 
-独立的拼图滑块 Beta 支持桌面 Chrome/Edge、单个缺口、水平轨道和可稳定读取视觉资源的挑战。它采用通用定位逻辑，并已在 [GeeTest 演示页](https://2captcha.com/demo/geetest) 和 Z.ai 登录页的阿里云弹窗拼图上验证。在设置中可以选择所有 HTTP/HTTPS 网站，或只选择精确网站名单。处理滑块会使用浏览器的 `debugger` 权限发送可信拖动，浏览器可能在安装或升级时显示确认提示。遇到结构不明确、挑战变化、定位置信度不足或服务端拒绝时会停止并交还用户。
+## 快速上手
 
-## 安装
+1. **选网站。** 初次设置时保留默认的「仅指定网站」。打开常用网页，在扩展面板点「允许此网站」。也可以在设置中选择「所有网站」，覆盖普通 HTTP/HTTPS 网页。
+2. **识别验证码。** 在已授权的网站，识别结果可靠且只有一个匹配的空输入框时，扩展会自动填入。想手动识别，可在面板点「识别当前页」，或用鼠标中键点击图片（默认快捷操作）。右键菜单也能识别图片。
+3. **核对后提交。** 在图片或输入框旁查看结果，需要时点「填入」或「复制」。扩展不会点击提交按钮或提交表单。
 
-### 浏览器应用商店
+想先试试？完成初次设置后，可以直接用引导页里的本地示例。要暂停某个网站的自动识别，在面板中关闭「自动识别此网站」。
 
-也可以从官方浏览器应用商店直接安装：
+### 没找到验证码？手动绑定一次
 
-- [Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/captcha-helper-%E6%9C%AC%E5%9C%B0%E9%AA%8C%E8%AF%81%E7%A0%81%E5%8A%A9%E6%89%8B/pibbaaacfjbfcoahjfhnbfdlefgjfbfd)
-- [Chrome 应用商店](https://chromewebstore.google.com/detail/captcha-helper-%E6%9C%AC%E5%9C%B0%E9%AA%8C%E8%AF%81%E7%A0%81%E5%8A%A9%E6%89%8B/jdpjgicecfidnfbpfdnihpjhpjcahada?hl=zh-CN&utm_source=ext_sidebar)
+在网页上显示验证码，打开扩展面板，展开「手动绑定」。在「文字验证码」下点「开始绑定」，依次点击**验证码图片**和**输入框**，核对绿色边框后点「保存并识别」（窄屏显示「保存」）。选错了可退回上一步，按 Esc 取消。
 
-### GitHub Release
+![左侧是扩展面板的开始绑定按钮，右侧是网页中已标记的验证码图片、输入框和保存工具条](docs/assets/binding-zh.webp)
 
-从 [GitHub Releases](https://github.com/hongshuo-wang/local-captcha-solver/releases) 下载对应浏览器的 ZIP 和 `SHA256SUMS.txt`，并校验文件。Chrome 和 Edge 在扩展管理页中以开发者模式加载解压目录。Firefox 在 `about:debugging#/runtime/this-firefox` 中选择解压目录内的 `manifest.json`；手动载入的 Firefox 扩展会保留到浏览器重启。
+绑定按网站来源（协议、主机名和端口）与页面路径保存在本机。验证码刷新或再次打开同一页面时，扩展会重新查找这两个位置。页面改版后，可在面板中重新绑定或删除。
 
-### 从源码构建
+<details>
+<summary>验证码在嵌入的网页里怎么办？</summary>
 
-需要 Node.js 22 或更高版本以及 npm。Firefox 构建需要 Firefox 142 或更高版本。 解压后在源码根目录执行：
+图片与输入框须在同一文档内。先在面板中选择包含两者的嵌入网页（iframe），按提示授权后再绑定。绑定按该框架的来源和路径保存。暂不支持 Shadow DOM 内的目标。找不到唯一目标时，重新打开验证码或重新绑定。
 
-```sh
-npm ci
-npm run build
-```
+</details>
 
-打开 `chrome://extensions`，启用“开发者模式”，点击“加载已解压的扩展程序”，选择 `.output/chrome-mv3`。Edge 用户运行 `npm run build:edge` 后，在 `edge://extensions` 中加载 `.output/edge-mv3`。Firefox 用户运行 `npm run build:firefox`，打开 `about:debugging#/runtime/this-firefox`，点击“临时载入附加组件”，然后选择 `.output/firefox-mv3/manifest.json`。
+### 填写方式与识别范围
 
-## 使用方法
+- **自动填充**的置信度门槛默认为 95%，在设置中可调到 80%～99%。调低后会填得更多，也更容易出错。结果冲突时会暂停填入。
+- **换一张图片**时，只有框里仍是扩展上次填入的值，才会自动替换。开启「识别后直接填入」后，手动识别可以替换原值，但会保留识别期间的编辑。
+- **网站只用数字？** 在面板的「更多 → 验证码类型」选择「纯数字」。规则按主机名保存，对自动识别、面板、快捷操作和右键菜单都生效。随时可切回「自动判断」。
 
-1. 从欢迎页向下滚动，选择网站范围与填写方式，也可以使用导航按钮。默认选择指定网站；点击“完成设置”时保存选择并请求所需的网站权限。可从设置侧栏的“入门引导”重看。
-2. 推荐开启可靠结果自动填写，按需选择找不到输入框时是否复制。完成后可体验本地识别，或在同一标签页设置 Chrome/Edge 的滑块功能；滑块设置支持返回，并有独立的完成界面。
-3. 在网页中打开扩展，面板会根据当前验证码提供操作；展开“此网站的设置”，可调整自动处理和文字验证码类型。
-4. 在验证码或输入框旁查看结果，需要确认时选择填入或复制，再自行提交表单。
+一步整数算式支持 `+`、`-`、`*`、`/`、`x`、`X`、`×`、`÷`，末尾可带 `=?`、`=`、`?` 或留空。减法结果须非负，除法须整除。静态识别不支持选图、动画、行为验证、非拉丁文字、小数和多步算式。
 
-### 手动绑定验证码
+### 拼图滑块（Beta）
 
-自动检测遗漏验证码时，先在网页中打开验证码，再展开扩展面板的“找不到验证码？手动指定位置”。选择验证码类型，点击“开始绑定”和“开始选择”。文字验证码依次选择图片和输入框；Chrome/Edge 的拼图滑块依次选择背景图片、拖动按钮和轨道空白处。检查高亮目标，点击“保存并识别”。选择过程中可返回上一步，用“移动引导”避开目标，按 Esc 取消。
+仅桌面版 **Chrome 和 Edge** 支持单缺口、水平轨道的拼图滑块。打开「设置 → 滑块验证码」单独选择网站。即使关闭自动处理，仍可在面板中手动发起。手动绑定时依次选择背景图片、拖动按钮和轨道空白处。
 
-绑定保存在本机，按网站来源（协议、主机名、端口）和当前页面路径生效。刷新验证码、重新打开弹窗或重新进入同一路径时，插件重新定位目标。扩展面板提供重新绑定和删除入口。自动处理遵循静态验证码和滑块各自的本站开关。
+处理滑块需要 `debugger` 权限，浏览器可能提示确认。扩展只在处理期间连接，结束后断开。图片无法稳定读取、缺口位置或结果不明确时会停下，交给你继续。可在「更多」中单独关闭当前网站的自动滑块处理。
 
-文字绑定的图片和输入框须在同一文档内。若面板列出了已授权的嵌入网页（iframe），先选中该位置再绑定。绑定按该框架的来源和路径保存。暂不支持 Shadow DOM 内的目标。目标缺失、多个匹配或滑块结构不适用时会停止处理，可重新打开验证码或重新绑定。
+## 隐私与权限
 
-### 拼图滑块
+网站规则、绑定和最多 50 条脱敏诊断记录保存在本机。扩展只能写入剪贴板，不能读取。详见[隐私政策](PRIVACY.md)。
 
-拼图滑块功能适用于 Chrome 和 Edge。Firefox 提供静态验证码识别流程；推荐使用 Chrome 或 Edge 体验完整插件功能。
-
-1. 打开“设置 -> 拼图滑块验证码”。
-2. 选择“所有网站”或“仅指定网站”。默认的指定网站模式更谨慎，可以逐个添加精确主机名。
-3. 如果浏览器提示，请确认 `debugger` 权限。它只在手动处理或已开启自动处理的网站上发送拖动，单次操作结束后立即断开。
-4. 使用 [GeeTest 演示页](https://2captcha.com/demo/geetest) 测试。
-
-插件只会在启用的网站等待唯一可见滑块，确认页面和用户操作稳定后再拖动；定位或结果不确定时会停止，不会猜测。
-
-在“所有网站”模式下，可以展开扩展面板的“此网站的设置”，关闭“自动处理滑块”，单独停用当前网站。停用状态会在刷新页面和重启浏览器后保留；可以在弹窗重新开启，或在“设置 → 拼图滑块验证码 → 已禁用网站”中恢复。此设置按准确主机名生效，与静态验证码开关分开保存。
-
-### 本次更新
-
-每次版本更新都会打开一次独立介绍页。1.4.0 介绍手动绑定、随网页变化的扩展面板，以及验证码旁的结果提示。点击面板右上角“新功能”可随时重看。“版本记录”位于面板底部和设置 → 关于，按日期列出各版主要变化，点击可打开该版本的介绍与完整更新记录，离线也能查看。点击“开始使用”即可回到工作。滑块设置可从设置页单独进入。仓库中的完整记录见 [CHANGELOG.md](CHANGELOG.md)。
-
-自动填入要求输入框匹配唯一，且结果达到置信度门槛（默认 95%，可在设置中调到 80%～99%）。答案冲突时暂停自动填入。刷新时，只有输入框仍保留扩展上次填入的值才会自动替换。开启直接填入后，手动识别可替换请求开始前已有的值。识别期间的编辑会保留。
-
-如果已知某个网站的验证码字符范围，可以在弹窗中按精确主机名设置纯数字、纯英文、英数混合或算术模式。该设置直接约束 CTC 解码字符集，不会在识别后强制替换字符；自动识别、弹窗、快捷操作和右键入口采用同一规则，并可在设置页恢复为自动判断。
-
-### 跨域验证码授权
+<details>
+<summary>为什么只添加一个网站，浏览器却提示访问所有网站？</summary>
 
 当前页面与验证码图片的域名或端口不同时，插件会优先读取已经显示的图片；直接读取受限时，使用浏览器截图在本地裁出验证码。验证码需要完整位于可见区域。
 
@@ -100,9 +74,10 @@ npm run build
 
 可以在“设置 → 静态验证码”调整运行范围，在浏览器的扩展权限设置中撤销网站访问权限。截图只在本地处理，完整页面截图不会保存或上传。
 
-## 隐私与权限
+</details>
 
-验证码图片、识别结果、设置和经过清理的诊断记录都保留在浏览器中。完整的数据处理说明见[隐私政策](PRIVACY.md)。
+<details>
+<summary>查看每项浏览器权限的用途</summary>
 
 | 权限 | 用途 |
 | --- | --- |
@@ -115,7 +90,12 @@ npm run build
 | `storage` | 在本地保存设置、权限状态、模型状态和最多 50 条经过清理的诊断记录。 |
 | 可选网站权限 | 按网站授权页面辅助脚本；自动截取跨域验证码时会说明并申请 `<all_urls>`，插件自动运行范围仍由所选网站模式决定。Chrome/Edge 拼图滑块的网站范围单独管理。 |
 
-## 模型
+</details>
+
+## 模型与评测
+
+<details>
+<summary>查看内置模型与训练数据</summary>
 
 仓库内置模型为 `phase1b-mixed-continuation`（2,247,919 字节），由 PP-OCRv6 tiny 文字识别网络派生。模型使用 PPLCNetV4 tiny 主干和 PaddleOCR 识别头中的 CTC 分支：
 
@@ -132,13 +112,22 @@ npm run build
 
 任何 `group` 都不能跨越数据划分，冻结基准图片的哈希会被训练与验证预检拒绝。合成生成器覆盖字体、颜色和对比度、旋转、错切、字符间距、波形、描边、阴影、噪点、干扰线、模糊、重采样和压缩退化。
 
-### 模型质量
+</details>
+
+### 历史评测
 
 历史单图评测预先指定了类别，**10,000 张基础合成图答对 9,558 张**（95.58%）。默认 0.95 档接受了 9,087 张（90.87%），其中 8,993 张答对，占已接受结果的 98.97%，占全部样本的 **89.93%**。
 
-另一组合成压力集答对率为 58.71%，授权真实小样本答对 1/8。网页上一次填对且无需修改的比例仍未测。
+在另一组合成压力测试中，答对率为 58.71%。8 张获授权的真实图片中答对了 1 张。尚未测量实际网页上一次填对的比例。
 
-## 开发
+## 开发与发布
+
+每次更新后会打开一次版本介绍，点击面板右上角的「新功能」可以重看。「更多 → 版本记录」提供各版介绍与完整更新记录，离线也能查看。
+
+维护者请参阅[发布新版本、三店送审与单店恢复](.github/STORE_PUBLISHING.md#中文)。安全问题请按[安全政策](SECURITY.md)私下报告。
+
+<details>
+<summary>运行测试与发布检查</summary>
 
 本仓库包含单元测试、[Chromium 端到端测试](tests/e2e/)和[发布检查](.github/workflows/release.yml)。端到端测试使用本地测试页面，并为测试版预先授予网站权限。日常使用前，请重新运行对应浏览器的常规构建命令，让网站权限恢复为可选。
 
@@ -146,30 +135,33 @@ npm run build
 npm ci
 npm run typecheck
 npm test
+node --test tests/release/store-release.test.mjs
 npx --no-install playwright install chromium
 npm run test:e2e:extension
 npm run build
 npm run build:edge
 npm run build:firefox
 npm run verify:firefox
-npm run release:prepare -- v2.0.0
+tag="v$(node -p 'require("./package.json").version')"
+npm run release:prepare -- "$tag"
 ```
 
 `release:prepare` 在本地核对版本号并提取双语发布说明。模型训练和完整评测工具由维护者另行管理。复跑完整评测还需获得冻结数据集的访问授权。
 
-维护者：[配置商店送审、试运行和单店补发](.github/STORE_PUBLISHING.md#中文)。
-
-安全问题请按照 [SECURITY.md](SECURITY.md) 私下报告。
+</details>
 
 ## 支持开发
 
-如果 Captcha Helper 帮你省了些时间，欢迎通过 [Ko-fi](https://ko-fi.com/hongshuowang) 或下方微信收款码请我喝杯咖啡，支持我继续维护。金额随心，所有功能免费使用。
+所有功能免费使用。欢迎[反馈问题](https://github.com/hongshuo-wang/local-captcha-solver/issues)、参与 [Linux.do 社区](https://linux.do)讨论，也可以通过 [Ko-fi](https://ko-fi.com/hongshuowang) 请我喝杯咖啡。
+
+<details>
+<summary>通过微信支持开发</summary>
 
 <img src="public/support/wechat.png" width="240" alt="Hongshuo Wang 的微信收款二维码" />
 
-使用微信扫一扫，或[保存图片](public/support/wechat.png)后在扫一扫中从相册选取。插件面板底部和**设置 → 关于**的“请我喝杯咖啡”页面也提供这两种支持方式。
+用微信扫一扫，或[保存图片](public/support/wechat.png)后从相册选取。也可在面板的「更多 → 支持开发者」中查看。
 
-谢谢你的使用、反馈和支持。
+</details>
 
 ## 许可证
 
