@@ -17,6 +17,7 @@ __pycache__/
 .pi/
 .output/
 tmp/
+/store-packages/
 .wxt/
 coverage/
 playwright-report/

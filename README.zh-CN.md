@@ -157,6 +157,8 @@ npm run release:prepare -- v2.0.0
 
 `release:prepare` 在本地核对版本号并提取双语发布说明。模型训练和完整评测工具由维护者另行管理。复跑完整评测还需获得冻结数据集的访问授权。
 
+维护者：[配置商店送审、试运行和单店补发](.github/STORE_PUBLISHING.md#中文)。
+
 安全问题请按照 [SECURITY.md](SECURITY.md) 私下报告。
 
 ## 支持开发
