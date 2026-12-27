@@ -36,16 +36,16 @@
     "assets:sync": "node scripts/sync-third-party-assets.mjs"
   },
   "dependencies": {
-    "@noble/hashes": "2.2.0",
-    "onnxruntime-web": "1.27.0"
+    "@noble/hashes": "2.5.1",
+    "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.0",
-    "@vitest/coverage-v8": "4.1.10",
-    "happy-dom": "20.11.1",
+    "@playwright/test": "1.66.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "happy-dom": "21.0.4",
     "typescript": "7.0.2",
-    "vitest": "4.1.10",
-    "wxt": "0.21.2"
+    "vitest": "5.1.2",
+    "wxt": "0.21.5"
   },
   "overrides": {
     "esbuild": "0.28.1",

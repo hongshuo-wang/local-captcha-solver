@@ -21,14 +21,14 @@ const upstreamAssets = [
 const ortAssets = [
   {
     source: 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
-    size: 13_479_978,
-    sha256: 'd1ab1b94b16a65b29d710d0b587b29e7bed336827577623913479b8afe8113e6',
+    size: 14_848_852,
+    sha256: '4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d',
     output: 'public/ort/ort-wasm-simd-threaded.wasm',
   },
   {
     source: 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
-    size: 24_180,
-    sha256: '0a1e718d99c41b22c21f2520ff4f9e883a6b5533856e398d21816ee8eb8185d3',
+    size: 24_738,
+    sha256: '30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3',
     output: 'public/ort/ort-wasm-simd-threaded.mjs',
   },
 ];
