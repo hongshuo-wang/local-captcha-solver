@@ -58,14 +58,29 @@ interface Introduction {
 }
 
 export const introductions: Record<string, Introduction> = {
-  '2.0.0': {
-    title: ['暗色模式下，开关更好分辨', 'Clearer switches in dark mode'],
-    headline: ['暗色模式，柔和一点。', 'A softer dark mode.'],
-    summary: ['打开面板、设置或入门引导，背景都比之前亮了一些。灰白色的文字配上石板灰底，明暗反差更柔和。', 'The popup, settings and setup guide now pair a lighter slate background with off-white text for gentler contrast.'],
+  '2.0.1': {
+    title: ['表单重建后，绑定仍能找到目标', 'Bindings keep finding fields after forms rebuild'],
+    headline: ['绑定一次，页面重建后继续用。', 'Bind once, keep using it after a page rebuild.'],
+    summary: ['部分 Element Plus 表单会在重建时换掉输入框的临时 ID。2.0.1 让新绑定避开这类 ID，并在定位结果不唯一时停下来，避免把验证码填到不确定的输入框。', 'Some Element Plus forms replace generated field IDs when they rebuild. Version 2.0.1 skips those IDs in new bindings and stops when a target is no longer unique, so an answer does not go to an uncertain input.'],
     highlights: [
-      { title: ['一眼看清开关状态', 'See what’s on'], body: ['开启时，深绿色圆点在浅绿色滑轨右侧。关闭时，浅色圆点回到灰色滑轨左侧。', 'A dark green thumb on the right means on. A light thumb on the left of a gray track means off.'] },
-      { title: ['跟随系统切换', 'Follows your system'], body: ['系统切换到暗色模式时，新配色会自动生效。浅色模式保留原来的配色。', 'The new colors appear when your system switches to dark mode. Light mode keeps its familiar colors.'] },
+      { title: ['不再依赖会变化的临时 ID', 'Do not depend on generated IDs'], body: ['Element Plus 重新渲染表单时可能把 `el-id-314-3` 换成另一组编号。新绑定会优先使用占位文字、名称、稳定 class 和祖先结构等可复用信息，页面重建后仍能找到原来的输入框。', 'Element Plus may replace `el-id-314-3` with another number when it rebuilds a form. New bindings prefer reusable evidence such as a placeholder, name, stable class and ancestor structure, so they can find the original input again.'] },
+      { title: ['目标不唯一时暂停', 'Pause when the target is ambiguous'], body: ['新绑定使用可复用的属性和结构定位输入框。如果这些线索在页面上匹配到多个目标，扩展会暂停，等你重新指定，不会猜测填写位置。', 'New bindings use reusable attributes and structure to locate the input. If those clues match more than one target, the extension pauses and waits for you to bind it again instead of guessing where to fill.'] },
     ],
+    note: ['更新前已经保存的 `#el-id-数字-数字` 选择器不会自动转换。受影响的网站需要重新绑定一次。', 'Selectors saved as `#el-id-number-number` before this update are not converted automatically. Rebind once on affected websites.'],
+  },
+  '2.0.0': {
+    title: ['本地验证码助手，完整上线', 'A complete local CAPTCHA assistant'],
+    headline: ['识别、填写、绑定和滑块，都在本机完成。', 'Recognition, filling, binding, and sliders, kept local.'],
+    summary: ['2.0.0 把常见文字验证码、手动绑定、跨域框架、单缺口滑块、诊断和版本引导整理成一套可用流程。识别在设备上运行，页面动作保持克制，遇到不确定情况会停下来。', 'Version 2.0.0 brings common text CAPTCHAs, manual binding, cross-origin frames, one-gap sliders, diagnostics, and release guidance into one usable flow. Recognition runs on the device, page actions stay restrained, and uncertain cases stop for you.'],
+    highlights: [
+      { title: ['常见验证码，在本机识别', 'Recognize common CAPTCHAs locally'], body: ['支持数字、英文字母、英数混合和一步整数算术。Chrome、Edge 和 Firefox 142+ 都能使用静态文字验证码；达到证据门槛且只有一个合适的空输入框时才自动填入，表单始终由你提交。', 'Recognize digits, English letters, alphanumeric strings, and one-step integer arithmetic. Static text CAPTCHAs work in Chrome, Edge and Firefox 142+. The extension fills only when the evidence clears its threshold and one eligible empty field is unique, while you always submit the form.'] },
+      { title: ['手动指定，跨域框架也能继续用', 'Manual binding works across frames'], body: ['验证码没有被自动发现时，可以指定图片和输入框。位置按网站与页面路径保存在本机；验证码位于其他网站的 iframe 时，只为对应文档申请访问权限，滑块手动指定也沿用这套范围。', 'When automatic discovery misses a CAPTCHA, choose its image and input. Locations stay on your device for the website and page path. When the CAPTCHA lives in a frame from another site, access is requested only for that document, and manual slider binding uses the same scope.'] },
+      { title: ['滑块处理有明确边界', 'Slider handling has clear boundaries'], body: ['Chrome 和 Edge 支持单缺口水平滑块。收起状态默认只点击识别出的验证组件或明确标记的验证按钮，拖动前复核挑战位置和用户操作，定位或结果不确定时停下。', 'Chrome and Edge support one-gap horizontal sliders. Collapsed widgets default to recognized verification controls or explicitly marked verification buttons. Before dragging, the extension rechecks the challenge and user activity, and stops when the position or outcome is uncertain.'] },
+      { title: ['诊断能说明发生了什么', 'Diagnostics explain what happened'], body: ['设置里的诊断记录图片来源、评分依据、命中的验证码关键词和 iframe 来源，最多保留 50 条，并过滤图片属性原文和周边网页文字。识别与记录都在本机完成。', 'Diagnostics records the image source, scoring evidence, matched CAPTCHA keywords and iframe origin, keeping up to 50 records while filtering raw image attributes and surrounding page text. Recognition and records stay on the device.'] },
+      { title: ['安装、设置和版本记录连成一条流程', 'Setup and release history stay connected'], body: ['首次安装有分段引导，设置页集中管理网站范围、绑定、填写偏好和滑块权限。每个版本都有离线更新介绍和完整记录，面板里可以重新打开。', 'First-install setup is split into guided sections. Settings manages site access, bindings, filling preferences and slider permission in one place. Every version has an offline introduction and full notes that can be reopened from the popup.'] },
+      { title: ['细节和边界也一起收紧', 'The smaller boundaries were tightened too'], body: ['暗色模式改用更易辨认的石板灰和灰白文字，开关状态更清楚。验证码刷新后仍会复核置信度和输入框匹配，答案冲突或目标不唯一时暂停；关闭复制提示或离开页面后停止剪贴板失败重试。', 'Dark mode now uses clearer slate backgrounds and off-white text, with switches that make their state easier to read. After a CAPTCHA refresh, confidence and field matching are checked again, conflicting or ambiguous answers pause, and clipboard retries stop when the copy prompt closes or you leave the page.'] },
+    ],
+    note: ['静态文字验证码支持 Chrome、Edge 和 Firefox 142+。拼图滑块需要 Chrome 或 Edge 的调试权限，并与静态验证码的网站授权分开管理。', 'Static text CAPTCHAs are supported in Chrome, Edge and Firefox 142+. Puzzle sliders require the debugger permission in Chrome or Edge and keep their site authorization separate from static CAPTCHA access.'],
   },
   '1.7.0': {
     title: ['识别更准，填写更可控，滑块更安全', 'Sharper recognition, a fill threshold you control, and safer sliders'],

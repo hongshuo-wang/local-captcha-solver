@@ -1,6 +1,6 @@
 {
   "name": "local-captcha-solver",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Local, privacy-first text CAPTCHA recognition for Chrome, Edge, and Firefox.",
   "private": true,
   "type": "module",

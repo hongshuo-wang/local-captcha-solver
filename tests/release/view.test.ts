@@ -51,15 +51,28 @@ describe('release issue links', () => {
     }
   });
 
-  it('shows the dark mode update in both languages and keeps the previous setting in its own release', () => {
+  it('shows the complete 2.0.0 product update in both languages', () => {
     for (const locale of ['zh_CN', 'en'] as const) {
-      const release = releases.find((item) => item.version === pkg.version)!;
+      const release = releases.find((item) => item.version === '2.0.0')!;
       const root = render(releaseIntroductionMarkup(release, pkg.version, locale));
-      expect(root.querySelector('[data-release-version]')?.getAttribute('data-release-version')).toBe(pkg.version);
-      expect(root.querySelector('h1')?.textContent).toBe(locale === 'zh_CN' ? '暗色模式，柔和一点。' : 'A softer dark mode.');
-      expect(root.querySelector('.release-details')?.textContent).toContain(locale === 'zh_CN' ? '一眼看清开关状态' : 'See what’s on');
+      expect(root.querySelector('[data-release-version]')?.getAttribute('data-release-version')).toBe('2.0.0');
+      expect(root.querySelector('h1')?.textContent).toBe(locale === 'zh_CN' ? '识别、填写、绑定和滑块，都在本机完成。' : 'Recognition, filling, binding, and sliders, kept local.');
+      expect(root.querySelector('.release-details')?.textContent).toContain(locale === 'zh_CN' ? '常见验证码，在本机识别' : 'Recognize common CAPTCHAs locally');
+      expect(root.querySelector('.release-details')?.textContent).toContain(locale === 'zh_CN' ? '手动指定，跨域框架也能继续用' : 'Manual binding works across frames');
+      expect(root.querySelector('.release-details')?.textContent).toContain(locale === 'zh_CN' ? '滑块处理有明确边界' : 'Slider handling has clear boundaries');
+      expect(root.querySelector('.release-details')?.textContent).toContain(locale === 'zh_CN' ? '诊断能说明发生了什么' : 'Diagnostics explain what happened');
       expect(root.querySelector('#release-auto-fill-confidence')).toBeNull();
       expect(root.querySelector('.release-notes-body')?.textContent).toContain(locale === 'zh_CN' ? '石板灰' : 'slate');
+    }
+  });
+
+  it('shows the 2.0.1 binding fix and migration note in both languages', () => {
+    for (const locale of ['zh_CN', 'en'] as const) {
+      const release = releases.find((item) => item.version === '2.0.1')!;
+      const root = render(releaseIntroductionMarkup(release, pkg.version, locale));
+      expect(root.querySelector('h1')?.textContent).toBe(locale === 'zh_CN' ? '绑定一次，页面重建后继续用。' : 'Bind once, keep using it after a page rebuild.');
+      expect(root.querySelector('.release-details')?.textContent).toContain(locale === 'zh_CN' ? '不再依赖会变化的临时 ID' : 'Do not depend on generated IDs');
+      expect(root.textContent).toContain(locale === 'zh_CN' ? '不会自动转换' : 'are not converted automatically');
     }
   });
 

@@ -255,7 +255,7 @@ describe('onboarding entrypoint', () => {
     window.history.replaceState({}, '', '/onboarding.html?flow=history');
     await startOnboarding(app.root, app.extension, app.close);
     expect(Array.from(app.root.querySelectorAll('[data-release]'), (link) => link.getAttribute('data-release'))).toEqual([
-      '2.0.0', '1.7.0', '1.4.1', '1.4.0', '1.3.3', '1.3.2', '1.3.1', '1.3.0', '1.2.0', '1.1.0', '1.0.0',
+      '2.0.1', '2.0.0', '1.7.0', '1.4.1', '1.4.0', '1.3.3', '1.3.2', '1.3.1', '1.3.0', '1.2.0', '1.1.0', '1.0.0',
     ]);
     expect(app.root.querySelector('[data-release="2.0.0"]')?.getAttribute('href')).toBe('onboarding.html?flow=upgrade&version=2.0.0&manual=1');
     expect(app.root.querySelector('[data-current]')?.getAttribute('data-release')).toBe('1.4.0');

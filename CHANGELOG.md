@@ -6,23 +6,79 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-27
+
+### 中文
+
+#### 手动绑定
+
+- 修复部分使用 Element Plus 的页面在重建表单后，已保存的验证码输入框绑定失效的问题。新绑定会跳过 `el-id-数字-数字` 形式的临时 ID，定位结果不唯一时会停下来，不会自动填入。
+- 更新前已经保存的临时 ID 选择器不会自动转换。受影响的网站需要重新绑定一次。
+- 补完整 2.0.0 的版本介绍，按用户流程说明本地识别、自动填充、手动绑定、滑块安全策略、诊断隐私、设置体验和暗色模式等变化。
+
+### English
+
+#### Manual binding
+
+- Fixed saved CAPTCHA field bindings on some Element Plus pages after a form is recreated. New bindings skip temporary IDs in the `el-id-number-number` form, and a non-unique target stops automatic filling.
+- Temporary-ID selectors saved before this update are not converted automatically. Rebind once on affected websites.
+- Expanded the 2.0.0 introduction to follow the user workflow through local recognition, automatic filling, manual binding, slider safety, diagnostic privacy, Settings, and dark mode.
+
 ## [2.0.0] - 2026-12-22
 
 ### 中文
 
-- 暗色模式下，扩展面板、设置页和引导页换用更亮的石板灰背景，正文改用柔和的灰白色。
-- 开关开启时，深绿色圆点移到浅绿色滑轨右侧；关闭时，浅色圆点停在灰色滑轨左侧。
-- 验证码刷新时仍检查置信度和输入框匹配。答案冲突或输入框不唯一时暂停自动填入。
-- 关闭复制提示或离开当前页面后，失败的剪贴板写入会停止重试。
-- 诊断中只保留命中的验证码关键词，过滤图片属性原文和周边网页文字。
+#### 本地识别与填写
+
+- 2.0.0 将数字、英文字母、英数混合和一步整数算式的静态验证码识别统一放在本机运行。Chrome、Edge 和 Firefox 142+ 使用同一套随扩展安装的模型与运行时，不需要账号或网络识别服务。
+- 识别结果达到证据门槛且页面上只有一个符合条件的空输入框时才自动填入。刷新验证码后会重新检查置信度和输入框匹配，答案冲突、目标不唯一或结果不确定时暂停；扩展始终由你提交表单。
+
+#### 手动绑定与网站权限
+
+- 自动发现没有找到验证码时，可以在面板中依次指定图片和输入框，并按网站来源与页面路径保存在本机。网页改版或目标变化后，可以重新绑定或删除。
+- 验证码位于跨域 iframe 时，面板会列出可访问的文档，只为验证码所在的文档申请权限。手动绑定支持文字验证码和滑块部件，目标缺失、重复或结构不支持时会停下来并说明原因。
+
+#### 拼图滑块
+
+- Chrome 和 Edge 支持单缺口水平拼图滑块。收起状态默认只点击识别出的验证组件或明确标记的验证按钮，并按网站单独管理自动点击范围。普通业务按钮不会因为文字相似被自动触发。
+- 拖动前会复核挑战位置和用户操作。挑战换了、位置漂移、挑战消失、页面进入后台、用户接手或结果无法确认时会停止；需要 `debugger` 权限的网站授权与静态验证码分开保存。
+
+#### 设置、引导与版本记录
+
+- 首次安装从欢迎页开始，按滚动分区完成静态验证码网站范围、填写偏好和可选滑块设置。设置页集中管理网站授权、绑定、自动填充、诊断与帮助入口。
+- 每个版本都有独立的离线介绍与完整更新记录，面板和设置页可以重新打开。界面支持中文与英文，面板、设置和引导页跟随系统明暗主题；暗色模式使用更易分辨的石板灰背景和灰白文字。
+
+#### 诊断与隐私
+
+- 诊断最多保留 50 条本机记录，包含图片来源、评分依据、命中的验证码关键词、框架来源和失败原因，并过滤图片属性原文与周边网页文字。识别模型、图片和结果都留在设备上，不会上传验证码或运行远程代码。
+- 复制结果失败时，关闭复制提示或离开当前页面会停止重试，避免旧页面继续写入剪贴板。
 
 ### English
 
-- In dark mode, the popup, settings and guides now use lighter slate backgrounds and softer off-white text.
-- Dark mode switches show a dark green thumb on the right of a mint track when on, and a light thumb on the left of a gray track when off.
-- Refreshing an image keeps the confidence and field checks in effect. Automatic filling pauses for conflicting readings or ambiguous fields.
-- Closing the copy prompt or leaving the page stops retries after a clipboard write fails.
-- Diagnostics keep matched CAPTCHA keywords and discard raw image attributes and surrounding page text.
+#### Local recognition and filling
+
+- Version 2.0.0 runs static CAPTCHA recognition for digits, English letters, alphanumeric strings, and one-step integer arithmetic on the device. Chrome, Edge, and Firefox 142+ use the same model and runtime bundled with the extension, with no account or network recognition service.
+- The extension fills automatically only when the result clears its evidence threshold and exactly one eligible empty field matches. After a CAPTCHA refresh it checks confidence and field matching again, pausing for conflicting readings, ambiguous targets, or uncertain results. You always submit the form.
+
+#### Manual binding and site access
+
+- When automatic discovery misses a CAPTCHA, choose its image and input in the popup. The location stays on your device for the website origin and page path, and can be rebound or removed when the page changes.
+- When a CAPTCHA lives inside a cross-origin iframe, the popup lists the documents it can reach and requests access only for the document containing the CAPTCHA. Manual binding covers text CAPTCHAs and slider parts, and stops with a reason when a target is missing, duplicated, or unsupported.
+
+#### Puzzle sliders
+
+- Chrome and Edge support one-gap horizontal puzzle sliders. Collapsed widgets default to recognized verification components or explicitly marked verification buttons, with automatic-click scope managed per site. Ordinary business buttons are not triggered from similar wording alone.
+- Before dragging, the extension rechecks the challenge and user activity. It stops when the challenge changes, the geometry drifts, the challenge disappears, the page goes into the background, you take over, or the outcome cannot be confirmed. Slider site access uses the `debugger` permission and stays separate from static CAPTCHA access.
+
+#### Setup, Settings and release history
+
+- First-install setup starts with a welcome scene and uses scrollable sections for static-CAPTCHA site access, filling preferences, and optional slider setup. Settings brings site access, bindings, automatic filling, diagnostics, and help together.
+- Every version has its own offline introduction and full notes, reopenable from the popup and Settings. The interface supports Chinese and English, and the popup, Settings and guides follow the system theme. Dark mode uses clearer slate surfaces and off-white text.
+
+#### Diagnostics and privacy
+
+- Diagnostics keeps up to 50 local records with image source, scoring evidence, matched CAPTCHA keywords, frame origin and failure reason, while filtering raw image attributes and surrounding page text. The model, images and results stay on the device, with no CAPTCHA uploads or remote code.
+- When copying a result fails, closing the copy prompt or leaving the page stops retries so an old page cannot keep writing to the clipboard.
 
 ## [1.7.0] - 2026-10-15
 
@@ -240,7 +296,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The interface supports Simplified Chinese and English.
 - CAPTCHA images and results stay on your device. No account is required.
 
-[Unreleased]: https://github.com/hongshuo-wang/local-captcha-solver/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/hongshuo-wang/local-captcha-solver/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/hongshuo-wang/local-captcha-solver/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/hongshuo-wang/local-captcha-solver/releases/tag/v2.0.0
 [1.7.0]: https://github.com/hongshuo-wang/local-captcha-solver/compare/v1.4.1...v1.7.0
 [1.4.1]: https://github.com/hongshuo-wang/local-captcha-solver/compare/v1.4.0...v1.4.1
